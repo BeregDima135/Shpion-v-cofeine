@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies and prepare web bundle
+        run: |
+          npm install
+          npm run prepare-web
+
+      - name: Add Android platform and sync Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure offline Android permissions in AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/android.permission.INTERNET/d' "$MANIFEST"
+          if ! grep -q "android.permission.VIBRATE" "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.VIBRATE" />\n    <application|' "$MANIFEST"
+          fi
+
+      - name: Apply custom app icon and app name
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            cp "icons/android/mipmap-${density}.png" "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            cp "icons/android/mipmap-${density}.png" "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+            cp "icons/android/mipmap-${density}-fg.png" "android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png"
+          done
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shpion-v-kofeyne-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

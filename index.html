@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="espresso">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#120c09">
+  <title>Шпион в кофейне</title>
+  <meta name="apple-mobile-web-app-title" content="Шпион в кофейне">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="stylesheet" href="src/styles/theme.css">
+  <link rel="stylesheet" href="src/styles/app.css">
+  <link rel="stylesheet" href="src/styles/board.css">
+</head>
+<body>
+<div class="dt-splash" id="scb-splash" aria-hidden="true">
+  <div class="dt-splash-glow"></div>
+  <div class="dt-splash-emblem">
+    <svg viewBox="0 0 80 80" width="60" height="60">
+      <ellipse cx="40" cy="64" rx="22" ry="4" fill="#281a13" stroke="#e5b869" stroke-width="1.5"/>
+      <path d="M24 38 H56 L53 58 C52 62, 46 64, 40 64 C34 64, 28 62, 27 58 Z" fill="#281a13" stroke="#e5b869" stroke-width="1.8"/>
+      <path d="M55 43 C65 43, 65 56, 53 56" fill="none" stroke="#e5b869" stroke-width="2.2" stroke-linecap="round"/>
+      <g transform="translate(40, 31) rotate(-5)">
+        <path d="M-22 4 C-14 8, 14 8, 22 4 C18 0, 10 -1, 0 -1 C-10 -1, -18 0, -22 4 Z" fill="#140e0b" stroke="#e5b869" stroke-width="1.4"/>
+        <path d="M-12 2 L-9 -12 C-7 -15, -4 -16, 0 -14 C4 -16, 7 -15, 9 -12 L12 2 Z" fill="#1b120e" stroke="#e5b869" stroke-width="1.4"/>
+        <path d="M-11.5 -1 Q0 2 11.5 -1 L12 2 Q0 5 -12 2 Z" fill="#e5b869"/>
+      </g>
+    </svg>
+  </div>
+  <div class="dt-splash-kicker">КОФЕЙНЯ «БЕРЕГ»</div>
+  <div class="dt-splash-title">ШПИОН В КОФЕЙНЕ</div>
+  <div class="dt-splash-loader">
+    <div class="dt-splash-bar"><div class="dt-splash-fill" id="scb-splash-fill"></div></div>
+    <div class="dt-splash-status" id="scb-splash-status">Подготовка досье…</div>
+  </div>
+</div>
+<div class="app-container">
+
+  <!-- 1. ГЛАВНЫЙ ЭКРАН -->
+  <div id="screen-home" class="screen active">
+    <div class="lounge-stage">
+      <canvas id="home-noir-canvas" class="home-noir-canvas" aria-hidden="true"></canvas>
+      <div class="lounge-lamp-glow" aria-hidden="true"></div>
+
+      <div class="lounge-topbar">
+        <div class="lounge-crest">
+          <span class="crest-dot"></span>
+          КОФЕЙНЯ «БЕРЕГ»
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="theme-chip-btn" onclick="openModal('modal-rules')" aria-label="Правила игры" title="Правила за 30 секунд">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Правила</span>
+          </button>
+          <button type="button" class="theme-chip-btn" onclick="replayOnboarding()" aria-label="Инструктаж" title="Открыть приветствие и инструктаж">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>Гид</span>
+          </button>
+          <button class="theme-chip-btn" onclick="toggleSetting('theme')" aria-label="Сменить тему">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            <span id="home-theme-label">Эспрессо</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lounge-title-block">
+        <h1 class="lounge-title">ШПИОН<br><span>В КОФЕЙНЕ</span></h1>
+        <button type="button" class="lounge-sub scb-brief-btn" id="home-folder-brief" onclick="cycleHomeBrief()" title="Нажмите для следующей подсказки">
+          <span id="home-brief-text">Напоминаю: это моя внеплановая проверка. Кто ляпнет слово в лоб — пойдёт на переаттестацию без кофе.</span>
+          <span class="scb-brief-count" id="home-brief-count">1 / 15</span>
+        </button>
+      </div>
+
+      <div class="lounge-artwork-wrap" onclick="cycleHomeBrief()">
+        <svg class="lounge-artwork-svg" viewBox="0 0 280 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="cupHalo" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stop-color="#f5c66c" stop-opacity="0.30"/>
+              <stop offset="55%" stop-color="#c98532" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#c98532" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="brassTrim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fbe4a6"/>
+              <stop offset="50%" stop-color="#d49b40"/>
+              <stop offset="100%" stop-color="#855516"/>
+            </linearGradient>
+            <linearGradient id="mugBody" x1="0" y1="0" x2="1" y2="0.2">
+              <stop offset="0%" stop-color="#3a271d"/>
+              <stop offset="35%" stop-color="#281a13"/>
+              <stop offset="100%" stop-color="#140c08"/>
+            </linearGradient>
+            <linearGradient id="mugHighlight" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.13"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="saucerGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#35241b"/>
+              <stop offset="100%" stop-color="#170f0b"/>
+            </linearGradient>
+            <linearGradient id="hatCrown" x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0%" stop-color="#291e19"/>
+              <stop offset="65%" stop-color="#150f0c"/>
+              <stop offset="100%" stop-color="#0b0806"/>
+            </linearGradient>
+            <linearGradient id="hatBrim" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#140e0b"/>
+              <stop offset="50%" stop-color="#2a1f19"/>
+              <stop offset="100%" stop-color="#110b09"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Warm ambient glow -->
+          <circle cx="140" cy="122" r="106" fill="url(#cupHalo)"/>
+
+          <!-- Soft steam curling out from under the hat -->
+          <path d="M98 112 C88 94, 102 82, 92 66" fill="none" stroke="#f7e5c0" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+          <path d="M180 108 C190 92, 178 80, 186 64" fill="none" stroke="#f7e5c0" stroke-width="1.8" stroke-linecap="round" opacity="0.22"/>
+
+          <!-- Table shadow -->
+          <ellipse cx="140" cy="198" rx="74" ry="11" fill="#000000" opacity="0.48"/>
+
+          <!-- Saucer -->
+          <ellipse cx="140" cy="188" rx="68" ry="12" fill="url(#saucerGrad)" stroke="url(#brassTrim)" stroke-width="1.4"/>
+          <ellipse cx="140" cy="186" rx="44" ry="5.5" fill="none" stroke="#e5b869" stroke-width="0.9" opacity="0.32"/>
+
+          <!-- Mug handle -->
+          <path d="M182 126 C214 126, 214 168, 176 168" fill="none" stroke="url(#brassTrim)" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M182 126 C210 126, 210 168, 176 168" fill="none" stroke="#221610" stroke-width="3.2" stroke-linecap="round"/>
+
+          <!-- Mug body -->
+          <path d="M92 114 H188 L178 175 C176 184, 160 189, 140 189 C120 189, 104 184, 102 175 Z" fill="url(#mugBody)" stroke="url(#brassTrim)" stroke-width="1.6"/>
+          <!-- Mug glossy highlight -->
+          <path d="M100 119 H118 L113 179 C108 177, 105 174, 104 170 Z" fill="url(#mugHighlight)"/>
+          <!-- Mug rim -->
+          <ellipse cx="140" cy="114" rx="48" ry="8" fill="#180f0b" stroke="url(#brassTrim)" stroke-width="1.5"/>
+          <!-- Coffee surface inside rim -->
+          <ellipse cx="140" cy="115" rx="42" ry="5.5" fill="#4b2a14"/>
+
+          <!-- Subtle shadow cast by hat on mug -->
+          <ellipse cx="140" cy="113" rx="44" ry="6" fill="#000000" opacity="0.45"/>
+
+          <!-- Spy Fedora Hat sitting on top of the mug -->
+          <g transform="translate(140, 96) rotate(-5)">
+            <!-- Hat brim -->
+            <path d="M-66 10 C-44 19, 44 19, 66 10 C56 1, 32 -2, 0 -2 C-32 -2, -56 1, -66 10 Z" fill="url(#hatBrim)" stroke="url(#brassTrim)" stroke-width="1.4"/>
+            <!-- Hat crown -->
+            <path d="M-36 7 L-28 -33 C-24 -41, -12 -43, 0 -37 C12 -43, 24 -41, 28 -33 L36 7 C20 12, -20 12, -36 7 Z" fill="url(#hatCrown)" stroke="url(#brassTrim)" stroke-width="1.4"/>
+            <!-- Crown pinch crease -->
+            <path d="M-16 -34 C-6 -29, 6 -29, 16 -34" fill="none" stroke="#e5b869" stroke-width="1" opacity="0.35"/>
+            <!-- Gold hatband -->
+            <path d="M-34.5 -1 C-14 4, 14 4, 34.5 -1 L36 6 C14 11, -14 11, -36 6 Z" fill="url(#brassTrim)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="lounge-receipt-card">
+        <span class="receipt-val" id="home-receipt-players">4 агента</span>
+        <span class="receipt-dot" aria-hidden="true">·</span>
+        <span class="receipt-val" id="home-receipt-words">987 слов в перечне</span>
+      </div>
+
+      <div class="home-match-strip" id="home-match-strip">
+        <span id="home-match-info">Идёт партия</span>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn" style="padding:5px 10px;font-size:11px;" id="btn-open-score-home" onclick="openScoreModal()">Счёт</button>
+          <button class="pill-btn" style="padding:5px 10px;font-size:11px;border-color:var(--teal);color:var(--teal);" id="btn-open-board-home" onclick="openGameBoard(false)">Поле</button>
+        </div>
+      </div>
+
+      <div class="lounge-dock">
+        <button class="btn-gold btn-shimmer lounge-play-btn" onclick="goScreen('screen-players')">
+          <span>НАЧАТЬ ИГРУ</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+        <div class="lounge-sub-btns">
+          <button class="lounge-glass-btn" onclick="openModal('modal-db')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Перечень слов
+          </button>
+          <button class="lounge-glass-btn" onclick="openModal('modal-settings')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Настройки
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. УЧАСТНИКИ -->
+  <div id="screen-players" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <button class="pill-btn" onclick="goScreen('screen-home')">&lt; Назад</button>
+      <div class="step-indicator">УЧАСТНИКИ</div>
+    </div>
+    <h2 class="page-heading">Соберите команду</h2>
+    <div class="counter-card">
+      <div class="counter-label">Количество агентов</div>
+      <div class="counter-controls">
+        <button class="counter-btn" onclick="changePlayerCount(-1)">−</button>
+        <div class="counter-value" id="player-count-display">4</div>
+        <button class="counter-btn" onclick="changePlayerCount(1)">+</button>
+      </div>
+      
+    </div>
+    <div class="tabletop-wrap">
+      <div class="tabletop-title">Столик в кофейне</div>
+      <div class="coasters-grid" id="players-tabletop-coasters"></div>
+    </div>
+    <div class="players-list" id="players-inputs-list"></div>
+    <div class="bottom-row">
+      <button class="btn-dark" onclick="resetPlayerNames()">Сбросить</button>
+      <button class="btn-gold btn-shimmer" style="flex:1" onclick="proceedToModes()">ВЫБРАТЬ РЕЖИМ →</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- 3. ВЫБОР РЕЖИМА -->
+  <div id="screen-modes" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <button class="pill-btn" onclick="handleBackFromModes()">&lt; Участники</button>
+      <div class="top-actions">
+        <button class="circle-btn teal-ring" id="btn-open-board-modes" onclick="openGameBoard(false)">Поле</button>
+        <button class="circle-btn gold-ring" id="btn-open-score-modes" onclick="openScoreModal()">Счёт</button>
+      </div>
+    </div>
+
+    <div class="modes-section-label">ФОРМАТ ПАРТИИ</div>
+    <div class="mode-switch">
+      <button class="mode-btn" id="mode-btn-locations" onclick="selectGameMode('locations')">
+        <svg class="mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span class="mode-name">Локации</span>
+        <span class="mode-sub">50 мест</span>
+      </button>
+      <button class="mode-btn active" id="mode-btn-classic" onclick="selectGameMode('classic')">
+        <svg class="mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>
+        <span class="mode-name">Классика</span>
+        <span class="mode-sub">6 тем · 3 ур.</span>
+      </button>
+      <button class="mode-btn" id="mode-btn-custom" onclick="selectGameMode('custom')" style="position:relative;">
+        <span class="scb-ad-badge">AD</span>
+        <svg class="mode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="mode-name">Свой</span>
+        <span class="mode-sub">Любое слово</span>
+      </button>
+    </div>
+
+    <div id="classic-settings-area" class="mode-body-scroll">
+      <div class="locations-hero-card" style="margin-bottom:14px;">
+        <div class="loc-hero-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>
+        </div>
+        <div>
+          <div class="loc-hero-title">КЛАССИКА · 6 ТЕМ И 3 СЛОЖНОСТИ</div>
+          <div class="loc-hero-desc">Агенты знают загаданное слово, шпион пытается вычислить его по вашим вопросам.</div>
+        </div>
+      </div>
+      <div class="modes-section-label">СЛОЖНОСТЬ СЛОВ</div>
+      <div class="diff-switch">
+        <button class="diff-btn active" data-diff="easy" onclick="selectDifficulty('easy')">
+          <span>Лёгкие</span>
+          <small>100 слов</small>
+        </button>
+        <button class="diff-btn" data-diff="medium" onclick="selectDifficulty('medium')">
+          <span>Средние</span>
+          <small>50 слов</small>
+        </button>
+        <button class="diff-btn" data-diff="hard" onclick="selectDifficulty('hard')">
+          <span>Хардкорные</span>
+          <small>10 слов</small>
+        </button>
+      </div>
+
+      <div class="modes-section-label">КАТЕГОРИЯ</div>
+      <div class="cat-grid theme-easy" id="category-grid">
+        <button class="cat-btn active" data-cat="food" onclick="selectCategory('food')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          <span>Еда</span>
+        </button>
+        <button class="cat-btn" data-cat="animals" onclick="selectCategory('animals')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>
+          <span>Животные</span>
+        </button>
+        <button class="cat-btn" data-cat="plants" onclick="selectCategory('plants')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <span>Растения</span>
+        </button>
+        <button class="cat-btn" data-cat="professions" onclick="selectCategory('professions')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>Профессии</span>
+        </button>
+        <button class="cat-btn" data-cat="items" onclick="selectCategory('items')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m21 16-9 5-9-5V8l9-5 9 5Z"/><path d="M3.27 6.96 12 12.01l8.73-5.05"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Предметы</span>
+        </button>
+        <button class="cat-btn" data-cat="diseases" onclick="selectCategory('diseases')">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span>Болезни</span>
+        </button>
+        <button class="cat-btn cat-btn-mixed" data-cat="mixed" onclick="openMixedModal()" style="grid-column: span 2;">
+          <svg class="cat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+          <span>Смешанные · Настроить микс</span>
+        </button>
+      </div>
+
+      <div class="mode-summary-card" id="classic-round-summary">
+        <div class="summary-badge">РАУНД</div>
+        <div class="summary-text" id="classic-summary-text">Лёгкие · Еда (100 слов) · 1 шпион</div>
+      </div>
+    </div>
+
+    <div id="locations-settings-area" class="mode-body-scroll" style="display:none;">
+      <div class="locations-hero-card">
+        <div class="loc-hero-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        </div>
+        <div>
+          <div class="loc-hero-title">50 ЛОКАЦИЙ · КЛАССИЧЕСКИЙ SPYFALL</div>
+          <div class="loc-hero-desc">Агенты знают место, шпион вычисляет его по вашим вопросам и ответам.</div>
+        </div>
+      </div>
+      <div class="modes-section-label" style="margin-top:14px;">МЕСТА В ЭТОЙ КОЛОДЕ</div>
+      <div class="locations-preview-grid" id="locations-preview-grid"></div>
+    </div>
+
+    <div id="custom-settings-area" class="mode-body-scroll" style="display:none;">
+      <div class="locations-hero-card" style="margin-bottom:12px;">
+        <div class="loc-hero-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div>
+          <div class="loc-hero-title">СВОЙ РЕЖИМ · ЛЮБОЕ СЛОВО</div>
+          <div class="loc-hero-desc">Ведущий задаёт слово или фразу вручную. Шпион угадывает тему по ответам игроков.</div>
+        </div>
+      </div>
+      <div class="custom-box">
+        <div class="custom-box-tag">СОСТАВ РАУНДА</div>
+        <div class="custom-row">
+          <div>
+            <div class="custom-label">Агентов</div>
+            <div class="custom-sub">От 2 до 50 человек</div>
+          </div>
+          <div class="mini-counter">
+            <button class="mini-btn" onclick="changeCustomPlayers(-1)">−</button>
+            <div class="mini-val" id="custom-players-val">4</div>
+            <button class="mini-btn" onclick="changeCustomPlayers(1)">+</button>
+          </div>
+        </div>
+        <div class="custom-row">
+          <div>
+            <div class="custom-label">Шпионов</div>
+            <div class="custom-sub">Могут быть даже все</div>
+          </div>
+          <div class="mini-counter">
+            <button class="mini-btn" onclick="changeCustomSpies(-1)">−</button>
+            <div class="mini-val" id="custom-spies-val">1</div>
+            <button class="mini-btn" onclick="changeCustomSpies(1)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="custom-box">
+        <div class="custom-box-tag">СЕКРЕТНОЕ ЗАДАНИЕ</div>
+        <div class="custom-label">Секретное слово или фраза</div>
+        <div class="custom-input-wrap">
+          <input type="text" class="custom-input" id="custom-word-input" placeholder="Введите слово..." oninput="onCustomInputChange()">
+          <button type="button" class="eye-btn" id="custom-eye-btn" onclick="toggleCustomWordVisibility()" aria-label="Скрыть или показать слово">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="custom-label">Подсказка для шпиона (необязательно)</div>
+        <div class="custom-input-wrap" style="margin-bottom:10px;">
+          <input type="text" class="custom-input" style="padding-right:14px;" id="custom-hint-input" placeholder="Например: Категория — Кино" oninput="onCustomInputChange()">
+        </div>
+        <div class="custom-presets-hdr">
+          <span>Сохранённые заготовки</span>
+          <button type="button" class="reroll-btn" onclick="saveCustomPreset()">+ Сохранить</button>
+        </div>
+        <div class="custom-presets-list" id="custom-presets-list"></div>
+      </div>
+      <div class="mode-summary-card">
+        <div class="summary-badge">СОВЕТ</div>
+        <div class="summary-text">Ведущий вводит слово и жмёт глазок, чтобы скрыть его перед передачей. Каждый раунд в «Своём» режиме открывается за просмотр рекламы (включая повторный запуск).</div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:10px;">
+      <button class="btn-gold btn-shimmer" id="btn-start-round" onclick="startRound()">РАЗДАТЬ РОЛИ</button>
+    </div>
+    </div>
+  </div>
+
+  <!-- 4. ЭКРАН ПЕРЕДАЧИ ТЕЛЕФОНА -->
+  <div id="screen-pass" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <div class="brand-label">СЕКРЕТНАЯ ПЕРЕДАЧА</div>
+      <button class="pill-btn" onclick="confirmAbortRound()">Сброс</button>
+    </div>
+    <div class="pass-box">
+      <div class="pass-dossier-head">
+        <span>ДЕЛО № 40-Б</span>
+        <span>СОВЕРШЕННО СЕКРЕТНО</span>
+      </div>
+      <div class="pass-wax-seal" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="68" height="68">
+          <circle id="pass-seal-bg" cx="40" cy="40" r="35" fill="#9e2a23" stroke="#d49b42" stroke-width="2.5"/>
+          <circle cx="40" cy="40" r="27" fill="none" stroke="#f7dfa0" stroke-width="1" stroke-dasharray="4 3" opacity="0.7"/>
+          <path d="M40 24c-7 0-12 3-13 7l-6 1.5c-1 .3-1 1.5 0 1.8l7 1.2c1.5 4.5 6 7.5 12 7.5s10.5-3 12-7.5l7-1.2c1-.3 1-1.5 0-1.8L53 31c-1-4-6-7-13-7zM27 46c-4 2-7 7-7 14h40c0-7-3-12-7-14-3.5 2.5-8 4-13 4s-9.5-1.5-13-4z" fill="#f7dfa0"/>
+        </svg>
+      </div>
+      <div class="pass-kicker">ПЕРЕДАЙТЕ ТЕЛЕФОН</div>
+      <div class="pass-player-name" id="pass-player-name">АГЕНТ 1</div>
+      <div class="pass-divider"></div>
+      <p class="pass-desc" id="pass-desc-text">Чтобы увидеть своё досье, нажмите кнопку ниже.</p>
+    </div>
+    <button class="btn-gold btn-shimmer" onclick="confirmPassPhone()">ЭТО Я · ПРОДОЛЖИТЬ</button>
+    </div>
+  </div>
+
+  <!-- 5. 3D КАРТА ДОСЬЕ -->
+  <div id="screen-deal" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <div class="brand-label" id="deal-progress">АГЕНТ 1 (1 ИЗ 4)</div>
+      <div class="top-actions">
+        <button class="pill-btn" onclick="openRoundWordsModal()">Список</button>
+        <button class="pill-btn" onclick="confirmAbortRound()">Сброс</button>
+      </div>
+    </div>
+
+    <div class="dossier-scene">
+      <div class="dossier-card" id="dossier-card">
+        <!-- Рубашка -->
+        <div class="dossier-face dossier-front">
+          <div class="dossier-front-head">
+            <div class="dossier-badge">ДОСЬЕ АГЕНТА</div>
+            <div class="dossier-file-id">КОФЕЙНЯ «БЕРЕГ»</div>
+          </div>
+          <div class="dossier-front-center">
+            <svg class="dossier-crest-wm" viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="1"/>
+              <path d="M60 28c-10 0-18 4-20 10l-9 2.2c-1.5.4-1.5 2.2 0 2.6l10 1.8c2.2 6.5 9 11 19 11s16.8-4.5 19-11l10-1.8c1.5-.4 1.5-2.2 0-2.6L80 38c-2-6-10-10-20-10zM41 62c-6 3-10 10-10 20h58c0-10-4-17-10-20-5 3.5-11.5 6-19 6s-14-2.5-19-6z" fill="currentColor" opacity="0.22"/>
+            </svg>
+            <div class="top-secret-stamp">TOP SECRET</div>
+            <div class="hold-progress-track" id="hold-progress-track" style="margin-left:auto;margin-right:auto;">
+              <div class="hold-progress-fill" id="hold-progress-fill"></div>
+            </div>
+          </div>
+          <div class="dossier-front-foot">
+            <div class="card-player-name" id="card-player-name-front">АГЕНТ 1</div>
+            <div class="card-tap-hint" id="card-tap-hint-front">УДЕРЖИВАЙТЕ КАРТУ, ЧТОБЫ ОТКРЫТЬ</div>
+          </div>
+        </div>
+        <!-- Лицевая сторона -->
+        <div class="dossier-face dossier-back" id="dossier-back-face">
+          <svg class="coffee-stain" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+            <circle cx="52" cy="52" r="36" stroke-dasharray="140 12 60 8"/>
+            <circle cx="48" cy="50" r="30" stroke-width="1.5" opacity="0.5"/>
+          </svg>
+          <div id="card-opened-body"></div>
+          <div>
+            <div class="card-player-name" id="card-player-name-back">АГЕНТ 1</div>
+            <div class="card-tap-hint" id="card-tap-hint-back">ОТПУСТИТЕ, ЧТОБЫ СКРЫТЬ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-gold btn-shimmer" id="deal-next-btn" disabled onclick="nextDealPlayer()">СНАЧАЛА ПРОСМОТРИТЕ КАРТУ</button>
+    </div>
+  </div>
+
+  <!-- 6. СТАДИЯ ДОПРОСА -->
+  <div id="screen-discuss" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <div class="brand-label">СТАДИЯ ДОПРОСА</div>
+      <div class="top-actions">
+        <button class="pill-btn" onclick="openRoundWordsModal()">Список</button>
+        <button class="pill-btn" onclick="goScreen('screen-modes')">В меню</button>
+      </div>
+    </div>
+    <div class="interrogation-box interrogation-compact">
+      <div class="discuss-hero-row">
+        <div class="spy-emblem" style="width:68px;height:68px;margin-bottom:0;">
+          <svg viewBox="0 0 100 100" style="width:48px;height:48px;">
+            <path fill="var(--gold)" d="M50 14c-14 0-24 6-26 14l-12 3c-2 .5-2 3 0 3.5l14 2.5c3 9 12 15 24 15s21-6 24-15l14-2.5c2-.5 2-3 0-3.5l-12-3c-2-8-12-14-26-14zm-13 24c4 0 7 2 8 5-3 1-6 1-8 1s-5 0-8-1c1-3 4-5 8-5zm26 0c4 0 7 2 8 5-3 1-6 1-8 1s-5 0-8-1c1-3 4-5 8-5zM24 58c-8 4-14 14-14 28h80c0-14-6-24-14-28-7 5-16 8-26 8s-19-3-26-8z"/>
+          </svg>
+        </div>
+        <div class="discuss-hero-copy">
+          <div class="discuss-kicker">РАУНД В РАЗГАРЕ</div>
+          <h2 class="page-heading" style="text-transform:uppercase;margin:0;text-align:left;">Допрос</h2>
+          <div class="discuss-sub">Задавайте вопросы. Не выдайте слово.</div>
+        </div>
+      </div>
+
+      <div class="discuss-timer-bar" id="discuss-timer-bar" style="display:none;">
+        <div class="discuss-timer-left">
+          <span class="discuss-timer-lbl">ТАЙМЕР</span>
+          <span class="discuss-timer-val" id="discuss-timer-val">05:00</span>
+        </div>
+        <div class="discuss-timer-btns">
+          <button type="button" class="reroll-btn" id="discuss-timer-toggle" onclick="toggleDiscussTimer()">Пауза</button>
+          <button type="button" class="reroll-btn" onclick="addDiscussTimerMinute()">+1 мин</button>
+          <button type="button" class="reroll-btn" onclick="resetDiscussTimer()">Сброс</button>
+        </div>
+      </div>
+
+      <div class="tabletop-wrap" style="width:100%;margin-top:16px;margin-bottom:6px;">
+        <div class="tabletop-title">Кто за столиком</div>
+        <div class="coasters-grid" id="discuss-tabletop-coasters"></div>
+      </div>
+      <div class="first-asker-pill" style="width:100%;justify-content:space-between;">
+        <span>Первым спрашивает: <strong id="first-asker-name">Агент 1</strong></span>
+        <button class="reroll-btn" onclick="rerollFirstAsker()">Сменить</button>
+      </div>
+      <div class="discuss-tips-card">
+        <div class="discuss-tip-row"><span class="tip-dot"></span><span>Нажмите на карточку агента выше, чтобы передать право первого вопроса.</span></div>
+        <div class="discuss-tip-row"><span class="tip-dot"></span><span>Шпион может в любой момент нажать <strong>«Шпион говорит слово»</strong> и попытаться угадать.</span></div>
+      </div>
+    </div>
+    <div id="discuss-actions-wrap" style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+      <div class="discuss-action-group">
+        <button class="btn-gold btn-shimmer" id="btn-start-vote" onclick="startSecretVote()">ТАЙНОЕ ГОЛОСОВАНИЕ</button>
+        <div class="discuss-btn-note" id="discuss-vote-note">Все скрытно выбирают подозреваемого. Вычислите крота — раунд сразу ваш без шанса на угадывание; ошибётесь — очки уйдут шпиону.</div>
+      </div>
+      <div class="discuss-action-group">
+        <button class="btn-secondary" id="btn-spy-guess" onclick="openSpyGuessScreen()">ШПИОН ГОВОРИТ СЛОВО</button>
+        <div class="discuss-btn-note">Шпион сам вскрывается и называет слово. Угадает — заберёт раунд; промахнётся — баллы получат мирные.</div>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- 7. ТАЙНОЕ ГОЛОСОВАНИЕ -->
+  <div id="screen-vote" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <div class="brand-label" id="vote-progress">ГОЛОС: 1 ИЗ 4</div>
+      <button class="pill-btn" onclick="goScreen('screen-discuss')">Отмена</button>
+    </div>
+    <div class="interrogation-box" style="justify-content:flex-start;padding-top:24px;">
+      <div class="vote-kicker">ТАЙНОЕ БЮРО · СДЕЛАЙТЕ ВЫБОР</div>
+      <h2 class="page-heading" id="voter-title" style="margin-bottom:4px;">АГЕНТ 1, ВАШ ГОЛОС</h2>
+      <div class="vote-sub">Нажмите на подозреваемого. Остальные не увидят ваш выбор.</div>
+      
+      <div class="vote-grid" id="vote-candidates-grid"></div>
+    </div>
+    <button class="btn-gold btn-shimmer" id="vote-confirm-btn" disabled onclick="submitSingleVote()">ВЫБЕРИТЕ ПОДОЗРЕВАЕМОГО</button>
+    </div>
+  </div>
+
+  <!-- 8. ФИНАЛ / УГАДЫВАНИЕ ШПИОНА -->
+  <div id="screen-reveal" class="screen">
+    <div class="noir-stage">
+      <div class="noir-blinds" aria-hidden="true"></div>
+    <div class="top-bar">
+      <div class="brand-label" style="color:var(--red);">ДЕЛО РАСКРЫТО</div>
+      <div class="top-actions">
+        <button class="circle-btn teal-ring" id="btn-open-board-reveal" onclick="openGameBoard(false)">Поле</button>
+        <button class="circle-btn gold-ring" id="btn-open-score-reveal" onclick="openScoreModal()">Счёт</button>
+      </div>
+    </div>
+    <div class="traitor-header">
+      <div class="traitor-sub">ШПИОН</div>
+      <div class="traitor-name" id="reveal-spy-name">АГЕНТ 4</div>
+    </div>
+
+    <div id="spy-guess-section">
+      <div class="guess-stakes-bar" id="guess-stakes-bar">
+        <span class="stakes-badge" id="guess-stakes-mode">БЕЗ ПОДСКАЗКИ</span>
+        <span class="stakes-values" id="guess-stakes-text">Шпион <strong>+6 б.</strong> · Промах: мирным <strong>+1 б.</strong></span>
+      </div>
+      <div class="letter-search-box">
+        <label id="guess-prompt-label">ВЫБЕРИТЕ СЛОВО · Поиск по слову или номеру</label>
+        <div class="search-input-wrap">
+          <input type="text" id="letter-jump-input" placeholder="Введите часть слова или номер..." oninput="filterGuessWords(this.value)">
+          <button type="button" class="clear-search-btn" onclick="clearGuessSearch()" aria-label="Очистить поиск">✕</button>
+        </div>
+      </div>
+      <div class="guess-words-scroll" id="guess-words-list"></div>
+      <div class="hints-panel">
+        <div class="hints-title">ПОДСКАЗКА ДЛЯ ШПИОНА · СТАВКА (УГАДАЛ / МИРНЫМ)</div>
+        <div class="hints-buttons">
+          <button class="hint-btn" id="hint-half" onclick="useSpyHint('half')">
+            <span class="hint-name">Половина</span>
+            <span class="hint-stakes" id="hint-half-stakes">+3 / +2</span>
+          </button>
+          <button class="hint-btn" id="hint-5" onclick="useSpyHint('5')">
+            <span class="hint-name">5 слов</span>
+            <span class="hint-stakes" id="hint-5-stakes">+1 / +4</span>
+          </button>
+          <button class="hint-btn" id="hint-3" onclick="useSpyHint('3')">
+            <span class="hint-name">3 слова</span>
+            <span class="hint-stakes" id="hint-3-stakes">+0 / +6</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="custom-guess-controls" style="display:none;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <div class="guess-stakes-bar" id="custom-stakes-bar">
+        <span class="stakes-badge">СВОЙ РЕЖИМ</span>
+        <span class="stakes-values" id="custom-stakes-text">Угадали: <strong>+6 б.</strong> · Ошибка: мирным <strong>+1 б.</strong></span>
+      </div>
+      <button class="btn-gold btn-shimmer" onclick="resolveCustomGuess(true)">ШПИОНЫ УГАДАЛИ</button>
+      <button class="btn-secondary" style="border-color:var(--red);color:var(--red);" onclick="resolveCustomGuess(false)">НЕ УГАДАЛИ</button>
+    </div>
+
+    <div id="final-secret-card" class="final-secret-wrap">
+      <div class="final-secret-card-box">
+        <svg class="coffee-stain" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+          <circle cx="52" cy="52" r="36" stroke-dasharray="140 12 60 8"/>
+        </svg>
+        <div class="secret-word-label" id="final-secret-label">ЗАГАДАННОЕ СЛОВО</div>
+        <div class="secret-word-value" id="final-secret-value">КОФЕ</div>
+        <div class="reveal-auto-bar" id="reveal-auto-bar">
+          <div class="reveal-auto-fill" id="reveal-auto-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:auto;">
+      <button class="btn-gold btn-shimmer" id="btn-play-again" onclick="startRound()">ИГРАТЬ СНОВА</button>
+      <button class="btn-dark" style="width:100%;" onclick="goScreen('screen-modes')">Выбор режима</button>
+    </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: БАЗА СЛОВ -->
+<div class="modal-overlay" id="modal-db">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Перечень слов</div>
+      <div class="top-actions">
+        <button class="circle-btn" onclick="closeModal('modal-db')">✕</button>
+      </div>
+    </div>
+    <div class="db-selectors">
+      <select class="db-select" id="db-diff-select" onchange="renderDbWords()">
+        <option value="easy">Лёгкие</option>
+        <option value="medium">Средние</option>
+        <option value="hard">Хардкорные</option>
+      </select>
+      <select class="db-select" id="db-cat-select" onchange="renderDbWords()">
+        <option value="food">Еда</option>
+        <option value="animals">Животные</option>
+        <option value="plants">Растения</option>
+        <option value="professions">Профессии</option>
+        <option value="items">Предметы</option>
+        <option value="diseases">Болезни</option>
+        <option value="mixed">Смешанные</option>
+        <option value="locations">Локации</option>
+      </select>
+    </div>
+    <div id="db-info-line" style="font-size:12px;color:var(--text-muted);margin-bottom:10px;"></div>
+    <div class="modal-scroll">
+      <div class="db-words-grid" id="db-words-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ -->
+<div class="modal-overlay" id="modal-settings">
+  <div class="modal-box dt-settings-modal">
+    <div class="modal-header">
+      <div class="modal-title">Настройки</div>
+      <button class="circle-btn" onclick="closeModal('modal-settings')" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-scroll dt-set-scroll">
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">ИНТЕРФЕЙС И ЗВУК</div>
+        <div class="dt-set-group">
+          <button type="button" class="dt-set-item" onclick="toggleSetting('theme')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Тема кофейни</span>
+              <span class="dt-set-sub">Тёмный эспрессо или светлый латте</span>
+            </span>
+            <span class="dt-set-val" id="badge-theme">Эспрессо</span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('sound')">
+            <span class="dt-set-ico ico-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Звуковые эффекты</span>
+              <span class="dt-set-sub">Щелчки, печати и перелистывания</span>
+            </span>
+            <span class="dt-switch" id="badge-sound" role="switch" aria-checked="true"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('music')">
+            <span class="dt-set-ico ico-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Фоновая музыка</span>
+              <span class="dt-set-sub">Вечерний джаз кофейни</span>
+            </span>
+            <span class="dt-switch" id="badge-music" role="switch" aria-checked="false"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('haptics')">
+            <span class="dt-set-ico ico-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 7v10M21 7v10"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Виброотклик</span>
+              <span class="dt-set-sub">Тактильная отдача при нажатиях</span>
+            </span>
+            <span class="dt-switch" id="badge-haptics" role="switch" aria-checked="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">ПРАВИЛА И ГЕЙМПЛЕЙ</div>
+        <div class="dt-set-group">
+          <button type="button" class="dt-set-item" onclick="toggleSetting('discussTimerSec')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3M12 2v3"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Таймер обсуждения</span>
+              <span class="dt-set-sub">Лимит времени на допрос</span>
+            </span>
+            <span class="dt-set-val" id="badge-timer">5 мин</span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('noRepeatWords')">
+            <span class="dt-set-ico ico-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Без повторов слов</span>
+              <span class="dt-set-sub">Не повторять выпавшие слова за серию</span>
+            </span>
+            <span class="dt-switch" id="badge-norepeat" role="switch" aria-checked="false"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('revealMode')">
+            <span class="dt-set-ico ico-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Раскрытие досье</span>
+              <span class="dt-set-sub">Удержание или нажатие</span>
+            </span>
+            <span class="dt-set-val" id="badge-reveal">Удержание</span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('harshPhrases')">
+            <span class="dt-set-ico ico-crimson">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Жёсткие реплики</span>
+              <span class="dt-set-sub">Острые комментарии в итогах раунда</span>
+            </span>
+            <span class="dt-switch" id="badge-harsh" role="switch" aria-checked="true"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('voting')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z"/><path d="M22 19H2"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Тайное голосование</span>
+              <span class="dt-set-sub">Выбор подозреваемого по очереди</span>
+            </span>
+            <span class="dt-switch" id="badge-vote" role="switch" aria-checked="true"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('showCategoryHint')">
+            <span class="dt-set-ico ico-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Подсказка категории шпиону</span>
+              <span class="dt-set-sub">Шпион видит тему, но не слово</span>
+            </span>
+            <span class="dt-switch" id="badge-cathint" role="switch" aria-checked="true"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('showWordNumber')">
+            <span class="dt-set-ico ico-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Показывать номер слова</span>
+              <span class="dt-set-sub">Порядковый номер в перечне</span>
+            </span>
+            <span class="dt-switch" id="badge-wordnum" role="switch" aria-checked="false"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('showBoard')">
+            <span class="dt-set-ico ico-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Игровое поле агентов</span>
+              <span class="dt-set-sub">Маршрутная карта баллов</span>
+            </span>
+            <span class="dt-switch" id="badge-board" role="switch" aria-checked="true"></span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="toggleSetting('showScore')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Показывать счёт и очки</span>
+              <span class="dt-set-sub">Таблица баллов и лимит победы</span>
+            </span>
+            <span class="dt-switch" id="badge-score" role="switch" aria-checked="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">БАЛЛЫ И ЛИМИТЫ</div>
+        <div class="dt-set-group">
+          <div class="dt-set-item" style="cursor:default;">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Игра до баллов</span>
+              <span class="dt-set-sub">0 = без лимита очков</span>
+            </span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="counter-btn" style="width:28px;height:28px;font-size:12px;" onclick="changeTargetScore(-6)">−6</button>
+              <span class="dt-set-val" id="target-score-display" style="min-width:22px;text-align:center;">0</span>
+              <button type="button" class="counter-btn" style="width:28px;height:28px;font-size:12px;" onclick="changeTargetScore(6)">+6</button>
+            </div>
+          </div>
+
+          <button type="button" class="dt-set-item" onclick="openScoringEditor()">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Настройка начисления баллов</span>
+              <span class="dt-set-sub">Очки за победу, угадывание и подсказки</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">ПОДПИСКА И РЕГИОН</div>
+        <div class="dt-set-group">
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Убрать рекламу (PRO)', 'Полное отключение рекламы и безлимитный доступ к «Своему» режиму появятся в релизе Google Play.')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Отключить рекламу <span class="dt-set-pro-badge">PRO</span></span>
+              <span class="dt-set-sub">Безлимитный «Свой» режим без ожидания</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Восстановление покупок', 'Синхронизация с Google Play Billing будет активна после публикации приложения.')">
+            <span class="dt-set-ico ico-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Восстановить покупки</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Язык приложения', 'Сейчас доступен русский язык. Локализация на другие языки готовится к следующим обновлениям.')">
+            <span class="dt-set-ico ico-muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Язык</span>
+            </span>
+            <span class="dt-set-val">Русский</span>
+            <span class="dt-set-chev">›</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">СПРАВКА И ПРАВО</div>
+        <div class="dt-set-group">
+          <button type="button" class="dt-set-item" onclick="replayOnboarding()">
+            <span class="dt-set-ico ico-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Пройти обучение заново</span>
+              <span class="dt-set-sub">Плюсы игры, правила и быстрая настройка</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Оценить в Google Play', 'После публикации в Google Play здесь откроется страница оценки приложения.')">
+            <span class="dt-set-ico ico-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Оценить приложение</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Обратная связь', 'По вопросам, идеям новых слов и баг-репортам: support@bereg-club.app')">
+            <span class="dt-set-ico ico-emerald">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Написать в поддержку</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Политика конфиденциальности', 'Игра работает локально на устройстве (Pass & Play). Имена игроков, счёт и настройки хранятся только в памяти вашего телефона.')">
+            <span class="dt-set-ico ico-muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Политика конфиденциальности</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="openPlaceholderSetting('Условия использования', 'Развлекательное настольное приложение Кофейни «Берег». Все права защищены.')">
+            <span class="dt-set-ico ico-muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title">Условия использования</span>
+            </span>
+            <span class="dt-set-chev">›</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-section">
+        <div class="dt-set-sec-hdr">СБРОС ДАННЫХ</div>
+        <div class="dt-set-group">
+          <button type="button" class="dt-set-item" onclick="resetAllScores()">
+            <span class="dt-set-ico ico-crimson">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title" style="color:var(--red);">Сбросить счёт всех агентов</span>
+              <span class="dt-set-sub">Обнулить очки текущей сессии</span>
+            </span>
+          </button>
+
+          <button type="button" class="dt-set-item" onclick="factoryReset()">
+            <span class="dt-set-ico ico-crimson">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </span>
+            <span class="dt-set-text">
+              <span class="dt-set-title" style="color:var(--red);">Сброс до заводских настроек</span>
+              <span class="dt-set-sub">Вернуть все параметры по умолчанию</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dt-set-footer">
+        Шпион в кофейне · Кофейня «Берег»<br>
+        Версия 2.1.0 (Build 204)
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: СМЕШАННЫЕ -->
+<div class="modal-overlay" id="modal-mixed">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="mixed-modal-title">СМЕШАННЫЕ: ЛЁГКИЕ</div>
+      <button class="circle-btn" onclick="closeModal('modal-mixed')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Настройте ползунками количество слов из каждой категории:</p>
+    <div class="modal-scroll" id="mixed-sliders-container"></div>
+    <div class="bottom-row" style="margin-top:12px;">
+      <button class="btn-dark" onclick="randomizeMixedSliders()">РАНДОМ</button>
+      <button class="btn-gold btn-shimmer" style="flex:1;" onclick="saveMixedSelection()">СОХРАНИТЬ</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: СЧЁТ -->
+<div class="modal-overlay" id="modal-score">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Текущий счёт</div>
+      <button class="circle-btn" onclick="closeModal('modal-score')">✕</button>
+    </div>
+    <div id="score-target-subtitle" style="font-size:13px;color:var(--gold);margin-bottom:10px;font-weight:800;">Цель игры: Без лимита</div>
+    <div class="score-rule-box">
+      <strong>БАЗОВЫЕ ПРАВИЛА БАЛЛОВ</strong>
+      Без подсказки: Шпион +6 (ошибка: мирным +1). Половина: +3 / +2. 5 слов: +1 / +4. 3 слова: +0 / +6. Голосование: поймали +1, ошибка +6.
+    </div>
+    <div class="modal-scroll" id="score-list-container"></div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: РЕДАКТОР БАЛЛОВ -->
+<div class="modal-overlay" id="modal-scoring">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Настройка баллов</div>
+      <button class="circle-btn" onclick="closeModal('modal-scoring')">✕</button>
+    </div>
+    <div class="modal-scroll" id="scoring-editor-list"></div>
+    <button class="btn-dark" style="width:100%;margin-top:10px;color:var(--gold);border-color:var(--border-strong);" onclick="resetScoringDefaults()">Сбросить правила баллов</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: РЕЗУЛЬТАТ РАУНДА -->
+<div class="modal-overlay" id="modal-result">
+  <div class="modal-box result-card" id="result-modal-box">
+    <div class="result-title" id="result-modal-title">РЕЗУЛЬТАТ</div>
+    <div class="result-chief-card">
+      <div class="result-text" id="result-modal-text">Текст результата</div>
+    </div>
+    <button class="btn-gold btn-shimmer" onclick="closeResultModal()">ПРОДОЛЖИТЬ</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ВАРИАНТЫ РАУНДА -->
+<div class="modal-overlay" id="modal-round-words">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Варианты раунда</div>
+      <button class="circle-btn" onclick="closeModal('modal-round-words')">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="db-words-grid" id="round-words-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: КАСТОМНЫЙ ДИАЛОГ -->
+<div class="modal-overlay" id="modal-dialog" style="z-index:11000;">
+  <div class="modal-box" style="text-align:center;padding:24px 20px;">
+    <div class="modal-title" id="dialog-title" style="justify-content:center;font-size:19px;margin-bottom:10px;">Внимание</div>
+    <div id="dialog-message" style="font-size:14px;color:var(--text-muted);line-height:1.5;margin-bottom:20px;"></div>
+    <div class="bottom-row">
+      <button class="btn-dark" id="dialog-cancel-btn" style="flex:1;" onclick="closeAppDialog(false)">Отмена</button>
+      <button class="btn-gold btn-shimmer" id="dialog-confirm-btn" style="flex:1;" onclick="closeAppDialog(true)">ОК</button>
+    </div>
+  </div>
+</div>
+
+<!-- ПОЛЕ АГЕНТОВ -->
+<div class="board-overlay" id="modal-board">
+  <div class="board-header">
+    <div>
+      <div class="board-kicker">Тактическая карта</div>
+      <div class="board-title">Поле агентов</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="board-goal-pill" id="board-goal-label">ФИНИШ: 12 Б.</div>
+      <button class="circle-btn" onclick="closeGameBoard()">✕</button>
+    </div>
+  </div>
+  <div class="board-viewport" id="board-viewport">
+    <div id="board-sizer">
+      <div class="board-canvas" id="board-canvas"></div>
+    </div>
+  </div>
+  <div class="board-zoom-bar" id="board-zoom-bar">
+    <button class="zoom-btn" onclick="AudioEngine.play('click'); applyBoardZoom(state.boardZoom - 0.15)">−</button>
+    <button class="zoom-btn" id="zoom-reset-btn" onclick="fitEntireBoard()">100% · Вся карта</button>
+    <button class="zoom-btn" onclick="AudioEngine.play('click'); applyBoardZoom(state.boardZoom + 0.15)">+</button>
+  </div>
+  <div>
+    <button class="btn-gold btn-shimmer" onclick="closeGameBoard()">ВЕРНУТЬСЯ К ИГРЕ</button>
+  </div>
+</div>
+
+<!-- ЭКРАН АБСОЛЮТНОГО ЧЕМПИОНА -->
+<div class="champion-overlay" id="champion-overlay">
+  <div class="champ-rays"></div>
+  <canvas id="champ-fireworks-canvas"></canvas>
+  <div class="champ-content">
+    <div class="champ-crown-ring">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm0 2h14v2H5v-2z"/>
+      </svg>
+    </div>
+    <div class="champ-kicker" id="champ-kicker-text">Абсолютный победитель</div>
+    <div class="champ-name" id="champ-winner-name">АГЕНТ 1</div>
+    <div class="champ-score-badge" id="champ-winner-score">12 / 12 Б.</div>
+    <div class="champ-stats-row" id="champ-stats-row"></div>
+    <div class="champ-phrase" id="champ-phrase-text"></div>
+    <button class="btn-gold btn-shimmer" style="box-shadow:0 0 30px rgba(229,184,105,0.45);" onclick="endMatchAndReset()">ЗАВЕРШИТЬ ИГРУ</button>
+  </div>
+</div>
+
+<!-- ОБЛАСТЬ ПЕЧАТИ -->
+<div id="print-area"></div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПРАВИЛА ЗА 30 СЕКУНД -->
+<div class="modal-overlay" id="modal-rules">
+  <div class="modal-box" style="max-width:420px;max-height:85vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <div class="modal-title">Правила за 30 секунд</div>
+      <button class="circle-btn" onclick="closeModal('modal-rules')">✕</button>
+    </div>
+    <div style="overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:2px;">
+      <div class="rules-card">
+        <div class="rules-card-title">1. Раздача досье</div>
+        <div class="rules-card-body">Телефон передаётся по кругу. Мирные игроки видят общее секретное слово (или локацию), а шпион видит только свою роль и, если включено, подсказку темы.</div>
+      </div>
+      <div class="rules-card">
+        <div class="rules-card-title">2. Допрос без прямых намёков</div>
+        <div class="rules-card-body">Игроки задают друг другу вопросы по кругу. Задача мирных — проверить, кто не знает слово, но при этом отвечать достаточно косвенно, чтобы шпион не раскусил слово из списка.</div>
+      </div>
+      <div class="rules-card">
+        <div class="rules-card-title">3. Два способа закончить раунд</div>
+        <div class="rules-card-body"><strong>Тайное голосование:</strong> все скрытно выбирают подозреваемого. Поймали крота — очки мирным; ошиблись — очки уходят шпиону.<br><strong>Рывок шпиона:</strong> шпион может вскрыться сам и попытаться угадать слово из списка.</div>
+      </div>
+      <div class="rules-card">
+        <div class="rules-card-title">4. Подсказки и Поле агентов</div>
+        <div class="rules-card-body">При угадывании шпион может урезать список (половина, 5 или 3 слова), но за каждую подсказку теряет часть награды и отдаёт больше баллов мирным при ошибке. Кто первым дойдёт фишкой до финиша — чемпион вечера.</div>
+      </div>
+    </div>
+    <button class="btn-gold" style="margin-top:12px;" onclick="closeModal('modal-rules')">ВСЁ ПОНЯТНО</button>
+  </div>
+</div>
+
+<script src="src/js/words.js"></script>
+<script src="src/js/phrases.js"></script>
+<script src="src/js/audio.js"></script>
+<script src="src/js/state.js"></script>
+<script src="src/js/board.js"></script>
+<script src="src/js/app.js"></script>
+
+
+<!-- ОНБОРДИНГ ПРИ ПЕРВОМ ЗАХОДЕ -->
+<div class="scb-onb-overlay" id="scb-onboarding" aria-hidden="true">
+  <div class="scb-onb-topbar">
+    <div class="scb-onb-dots" id="scb-onb-dots">
+      <span class="active"></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <button type="button" class="scb-onb-skip" onclick="finishOnboarding(true)">Пропустить</button>
+  </div>
+
+  <div class="scb-onb-body" id="scb-onb-body">
+    <!-- Слайд 1: Сравнение плюсов -->
+    <div class="scb-onb-slide active" data-slide="0">
+      <div class="scb-onb-kicker">ВНЕПЛАНОВАЯ ПРОВЕРКА ШЕФА · «БЕРЕГ»</div>
+      <h2 class="scb-onb-title">Садитесь, отдел. Начинаем проверку</h2>
+      <p class="scb-onb-desc" style="margin-bottom:10px;">
+        Я — ваш Шеф, и сегодня вместо обычной планёрки я устроил вам проверку в кофейне. Сейчас узнаю, кто из вас профи, а кто сдаст пароль за круассан. И да, обычные игры в «Шпиона» рядом с моей проверкой даже не стояли:
+      </p>
+      <div class="scb-cmp-cards">
+        <div class="scb-cmp-card">
+          <div class="scb-cmp-card-title">1. Живое поле с маршрутом до победной цели</div>
+          <div class="scb-cmp-card-us"><strong>У нас:</strong> каждый агент ведёт свою фишку по карте города. Удачный раунд двигает к победе, а жадность на подсказках бьёт по ставке.</div>
+          <div class="scb-cmp-card-them"><strong>В других играх:</strong> сыграли раунд, поспорили и через минуту забыли, кто вообще победил.</div>
+        </div>
+        <div class="scb-cmp-card">
+          <div class="scb-cmp-card-title">2. База Бюро: 960 слов и 50 локаций</div>
+          <div class="scb-cmp-card-us"><strong>У нас:</strong> 6 категорий и 3 уровня сложности (лёгкие, средние, хардкор), смешанный режим, плюс 50 локаций с ролями для каждого.</div>
+          <div class="scb-cmp-card-them"><strong>В других играх:</strong> пара заезженных списков, которые выучиваются наизусть за два вечера.</div>
+        </div>
+        <div class="scb-cmp-card">
+          <div class="scb-cmp-card-title">3. Подсказки при угадывании с ценой риска</div>
+          <div class="scb-cmp-card-us"><strong>У нас:</strong> если крота поймали, он может отсечь половину, 5 или 3 слова — но чем жирнее подсказка, тем меньше баллов он унесёт и тем больше получат мирные.</div>
+          <div class="scb-cmp-card-them"><strong>В других играх:</strong> шпион либо сразу сдаётся, либо тычет пальцем в небо.</div>
+        </div>
+        <div class="scb-cmp-card">
+          <div class="scb-cmp-card-title">4. Тайное голосование без давления толпы</div>
+          <div class="scb-cmp-card-us"><strong>У нас:</strong> телефон проходит по кругу, и каждый выносит вердикт скрытно — никто не смотрит, кто на кого нажал.</div>
+          <div class="scb-cmp-card-them"><strong>В других играх:</strong> все тычут пальцами вслух и просто идут за самым громким.</div>
+        </div>
+      </div>
+      <div class="scb-onb-actions">
+        <button type="button" class="btn-gold" style="width:100%;" onclick="onbNext()">Понял, Шеф. Дальше →</button>
+      </div>
+    </div>
+
+    <!-- Слайд 2: Правила игры -->
+    <div class="scb-onb-slide" data-slide="1">
+      <div class="scb-onb-art">
+        <svg viewBox="0 0 180 110" width="170" height="104" aria-hidden="true">
+          <ellipse cx="90" cy="86" rx="64" ry="12" fill="#2a1a12" stroke="#e5b869" stroke-width="1.8"/>
+          <circle cx="52" cy="54" r="18" fill="#1b120d" stroke="#45c7b5" stroke-width="2.2"/>
+          <text x="52" y="59" text-anchor="middle" fill="#45c7b5" font-size="13" font-weight="900">А</text>
+          <circle cx="90" cy="40" r="20" fill="#1b120d" stroke="#e05252" stroke-width="2.4"/>
+          <text x="90" y="46" text-anchor="middle" fill="#e05252" font-size="15" font-weight="900">?</text>
+          <circle cx="128" cy="54" r="18" fill="#1b120d" stroke="#e5b869" stroke-width="2.2"/>
+          <text x="128" y="59" text-anchor="middle" fill="#e5b869" font-size="13" font-weight="900">А</text>
+        </svg>
+      </div>
+      <div class="scb-onb-kicker">УСЛОВИЯ ПРОВЕРКИ</div>
+      <h2 class="scb-onb-title">Правила простые, не облажайтесь</h2>
+      <div class="scb-onb-rules-list">
+        <div class="scb-onb-rule-item"><span>1</span><div><strong>Я выдал пароль всем, кроме одного.</strong> Одному из вас я тайно дал роль крота — проверю, как вы его расколете.</div></div>
+        <div class="scb-onb-rule-item"><span>2</span><div><strong>Бей вопросами, не болтай лишнего.</strong> Свои должны понять, что ты в теме, а засланный — запутаться в показаниях.</div></div>
+        <div class="scb-onb-rule-item"><span>3</span><div><strong>Либо вы его сдадите, либо он вас.</strong> Если крот угадает моё слово — проверку провалила вся команда, а баллы заберёт он.</div></div>
+      </div>
+      <div class="scb-onb-actions">
+        <button type="button" class="btn-gold" style="width:100%;" onclick="onbNext()">Ясно. К делу →</button>
+      </div>
+    </div>
+
+    <!-- Слайд 3: Сколько игроков -->
+    <div class="scb-onb-slide" data-slide="2">
+      <div class="scb-onb-art">
+        <svg viewBox="0 0 180 110" width="170" height="104" aria-hidden="true">
+          <circle cx="52" cy="48" r="15" fill="#23150e" stroke="#45c7b5" stroke-width="2"/>
+          <path d="M30 88c2-15 12-22 22-22s20 7 22 22" fill="#160f0b" stroke="#45c7b5" stroke-width="2"/>
+          <circle cx="128" cy="48" r="15" fill="#23150e" stroke="#e5b869" stroke-width="2"/>
+          <path d="M106 88c2-15 12-22 22-22s20 7 22 22" fill="#160f0b" stroke="#e5b869" stroke-width="2"/>
+          <circle cx="90" cy="40" r="18" fill="#2a1a11" stroke="#fbe4a6" stroke-width="2.2"/>
+          <path d="M64 90c3-18 14-26 26-26s23 8 26 26" fill="#1b110c" stroke="#fbe4a6" stroke-width="2.2"/>
+        </svg>
+      </div>
+      <div class="scb-onb-kicker">ПЕРЕКЛИЧКА · 1 ИЗ 4</div>
+      <h2 class="scb-onb-title">Сколько бойцов за столом?</h2>
+      <p class="scb-onb-desc">Назови точное число. Лишних не держим, но потом в списке поправишь, если кто подтянется.</p>
+      <div class="scb-onb-stepper">
+        <button type="button" class="counter-btn" onclick="onbChangePlayers(-1)">−</button>
+        <div class="scb-onb-step-val" id="onb-players-val">4</div>
+        <button type="button" class="counter-btn" onclick="onbChangePlayers(1)">+</button>
+      </div>
+      <div class="scb-onb-actions">
+        <button type="button" class="btn-gold" style="width:100%;" onclick="onbNext()">Утвердить состав →</button>
+      </div>
+    </div>
+
+    <!-- Слайд 4: Игровое поле и очки -->
+    <div class="scb-onb-slide" data-slide="3">
+      <div class="scb-onb-art">
+        <svg viewBox="0 0 180 110" width="170" height="104" aria-hidden="true">
+          <rect x="22" y="16" width="136" height="78" rx="12" fill="#1c120d" stroke="#e5b869" stroke-width="1.8"/>
+          <path d="M38 72 C64 72, 68 38, 96 42 C120 46, 122 28, 144 30" fill="none" stroke="#45c7b5" stroke-width="3" stroke-dasharray="5 4"/>
+          <circle cx="38" cy="72" r="5.5" fill="#45c7b5"/>
+          <circle cx="96" cy="42" r="5.5" fill="#e5b869"/>
+          <circle cx="144" cy="30" r="6.5" fill="#e05252"/>
+        </svg>
+      </div>
+      <div class="scb-onb-kicker">КОНТРОЛЬ ЭФФЕКТИВНОСТИ · 2 ИЗ 4</div>
+      <h2 class="scb-onb-title">Ставим карту и баллы на кон?</h2>
+      <p class="scb-onb-desc">Победа двигает тебя по маршруту вперёд, провал и подсказки режут очки. Работаем на результат или просто кофе пить пришли?</p>
+      <div class="scb-onb-choice-col">
+        <button type="button" class="btn-gold" onclick="onbSetChoice('showBoard', true)">Включаем поле и счёт</button>
+        <button type="button" class="btn-dark" onclick="onbSetChoice('showBoard', false)">Без поля, только раунды</button>
+      </div>
+    </div>
+
+    <!-- Слайд 5: Тайное голосование -->
+    <div class="scb-onb-slide" data-slide="4">
+      <div class="scb-onb-art">
+        <svg viewBox="0 0 180 110" width="170" height="104" aria-hidden="true">
+          <rect x="44" y="42" width="92" height="54" rx="10" fill="#1d130e" stroke="#e5b869" stroke-width="2"/>
+          <rect x="64" y="50" width="52" height="6" rx="3" fill="#0d0806"/>
+          <rect x="70" y="16" width="40" height="36" rx="5" fill="#f7ecd6" stroke="#e5b869" stroke-width="1.6"/>
+          <path d="m82 34 6 6 12-12" fill="none" stroke="#9e2a23" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="scb-onb-kicker">ДИСЦИПЛИНА · 3 ИЗ 4</div>
+      <h2 class="scb-onb-title">Голосуем втёмную?</h2>
+      <p class="scb-onb-desc">Каждый тычет в подозреваемого молча по очереди. Никакого стадного ора и подглядывания за соседом.</p>
+      <div class="scb-onb-choice-col">
+        <button type="button" class="btn-gold" onclick="onbSetChoice('voting', true)">Да, тайное голосование</button>
+        <button type="button" class="btn-dark" onclick="onbSetChoice('voting', false)">Нет, разберёмся вслух</button>
+      </div>
+    </div>
+
+    <!-- Слайд 6: Подсказка категории шпиону -->
+    <div class="scb-onb-slide" data-slide="5">
+      <div class="scb-onb-art">
+        <svg viewBox="0 0 180 110" width="170" height="104" aria-hidden="true">
+          <rect x="34" y="24" width="112" height="62" rx="14" fill="#1d130e" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="64" cy="55" r="14" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2"/>
+          <path d="M74 65 L84 75" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+          <rect x="92" y="44" width="40" height="8" rx="4" fill="#e5b869"/>
+          <rect x="92" y="58" width="28" height="6" rx="3" fill="#9b9182" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="scb-onb-kicker">ПОСЛЕДНИЙ ПРИКАЗ · 4 ИЗ 4</div>
+      <h2 class="scb-onb-title">Кидаем кроту спасательный круг?</h2>
+      <p class="scb-onb-desc">Шпион не знает слово, но может видеть общую тему, чтобы не сгореть на первой секунде. Даём поблажку или душим всухую?</p>
+      <div class="scb-onb-choice-col">
+        <button type="button" class="btn-gold" onclick="onbSetChoice('showCategoryHint', true)">Ладно, пусть видит тему</button>
+        <button type="button" class="btn-dark" onclick="onbSetChoice('showCategoryHint', false)">Никаких поблажек (хардкор)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ТУР ПО ГЛАВНОМУ МЕНЮ (COACH MARKS) -->
+<div class="scb-tour-overlay" id="scb-tour-overlay" aria-hidden="true">
+  <div class="scb-tour-ring" id="scb-tour-ring"></div>
+  <div class="scb-tour-card" id="scb-tour-card">
+    <div class="scb-tour-top">
+      <span class="scb-tour-kicker" id="scb-tour-step">1 / 5</span>
+      <button type="button" class="scb-tour-skip" onclick="closeHomeTour()">Пропустить</button>
+    </div>
+    <div class="scb-tour-title" id="scb-tour-title">Кнопка запуска игры</div>
+    <div class="scb-tour-desc" id="scb-tour-desc">Отсюда собираешь игроков, выбираешь тему и начинаешь раунд.</div>
+    <button type="button" class="btn-gold scb-tour-next" id="scb-tour-next-btn" onclick="nextTourStep()">Дальше →</button>
+  </div>
+</div>
+
+<!-- МОДАЛ: РЕКЛАМНАЯ ЗАГЛУШКА ДЛЯ «СВОЕГО» РЕЖИМА -->
+<div class="modal-overlay" id="modal-ad-gate">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header">
+      <div class="modal-title">Свой режим · Реклама</div>
+      <button class="circle-btn" onclick="closeModal('modal-ad-gate')">✕</button>
+    </div>
+    <div style="text-align:center;padding:8px 0 4px;">
+      <div style="display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.12em;padding:4px 10px;border-radius:999px;background:rgba(229,184,105,0.14);color:var(--gold);border:1px solid rgba(229,184,105,0.4);margin-bottom:10px;">РЕКЛАМА · 1 РАУНД</div>
+      <p style="font-size:13px;line-height:1.45;color:var(--text-muted);margin:0 0 12px;">
+        Чтобы сыграть раунд в режиме «Свой» со своим словом, посмотрите короткий рекламный ролик. Для повторного раунда требуется посмотреть ещё одну рекламу.
+      </p>
+      <div style="font-family:monospace;font-size:28px;font-weight:900;color:var(--gold);" id="scb-ad-gate-timer">3</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="btn-dark" style="flex:1;" onclick="closeModal('modal-ad-gate')">Отмена</button>
+      <button class="btn-gold" id="scb-ad-gate-btn" style="flex:1.4;" onclick="confirmScbAdGate()">Запустить раунд →</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Шпион в кофейне
+   Тема оформления: Espresso Noir & Kraft (тёмная по умолчанию) + Latte (светлая)
+   ========================================================================== */
+
+:root,
+[data-theme="espresso"] {
+  --bg-deep: #0b0705;
+  --bg-dark: #120c09;
+  --bg-card: #1a120e;
+  --bg-card-2: #241914;
+  --bg-elevated: #2d2019;
+  --bg-overlay: rgba(8, 5, 3, 0.88);
+
+  --gold: #e5b869;
+  --gold-bright: #f7d794;
+  --gold-dark: #b68437;
+  --crema: #d9a05b;
+  --teal: #45c7b5;
+  --teal-glow: rgba(69, 199, 181, 0.35);
+  --red: #e05252;
+  --green: #49c785;
+  --orange: #e09145;
+
+  --paper: #f0e3c8;
+  --paper-edge: #d8c29a;
+  --paper-text: #221710;
+  --paper-muted: #6e5b49;
+
+  --text-main: #f5ede2;
+  --text-muted: #a69585;
+  --border-subtle: rgba(229, 184, 105, 0.16);
+  --border-strong: rgba(229, 184, 105, 0.42);
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  --board-bg: #080504;
+  --board-grid: rgba(229, 184, 105, 0.055);
+  --board-node-bg: #1a120e;
+  --board-node-text: #a69585;
+  --board-track-base: #050302;
+}
+
+[data-theme="latte"] {
+  --bg-deep: #efe4d2;
+  --bg-dark: #f7efe2;
+  --bg-card: #fffaf2;
+  --bg-card-2: #f1e5d3;
+  --bg-elevated: #e7d6be;
+  --bg-overlay: rgba(42, 28, 18, 0.65);
+
+  --gold: #9e611c;
+  --gold-bright: #c27d2c;
+  --gold-dark: #75440e;
+  --crema: #b06f28;
+  --teal: #178a7a;
+  --teal-glow: rgba(23, 138, 122, 0.25);
+  --red: #c43636;
+  --green: #228b54;
+  --orange: #c96d1e;
+
+  --paper: #fffdf8;
+  --paper-edge: #d6c3a5;
+  --paper-text: #24170f;
+  --paper-muted: #6d5a4a;
+
+  --text-main: #24170f;
+  --text-muted: #6d5a4a;
+  --border-subtle: rgba(94, 62, 36, 0.16);
+  --border-strong: rgba(158, 97, 28, 0.45);
+  --shadow-card: 0 10px 26px rgba(62, 38, 18, 0.12);
+
+  --board-bg: #f3e8d6;
+  --board-grid: rgba(110, 74, 42, 0.08);
+  --board-node-bg: #fffaf2;
+  --board-node-text: #6d5a4a;
+  --board-track-base: #d8c5ab;
+}
+
+/* Живой дышащий фон + контекстные оттенки настроения */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(200, 138, 69, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 85% 88%, rgba(69, 199, 181, 0.08) 0%, transparent 50%);
+  color: var(--text-main);
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  overflow-x: hidden;
+  transition: background-color 0.45s ease, color 0.3s ease;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(229, 184, 105, 0.09) 0%, transparent 62%);
+  animation: coffeeBreathe 9s ease-in-out infinite;
+  transition: background 0.55s ease, opacity 0.55s ease;
+}
+
+@keyframes coffeeBreathe {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 0.72; }
+  50% { transform: scale(1.06) translateY(-10px); opacity: 1; }
+}
+
+/* Контекстные оттенки экранов */
+body.mood-spy::before {
+  background: radial-gradient(circle at 50% 35%, rgba(224, 82, 82, 0.22) 0%, transparent 65%);
+}
+body.mood-civil::before {
+  background: radial-gradient(circle at 50% 35%, rgba(69, 199, 181, 0.2) 0%, transparent 65%);
+}
+body.mood-easy::before {
+  background: radial-gradient(circle at 50% 30%, rgba(73, 199, 133, 0.15) 0%, transparent 62%);
+}
+body.mood-medium::before {
+  background: radial-gradient(circle at 50% 30%, rgba(224, 145, 69, 0.16) 0%, transparent 62%);
+}
+body.mood-hard::before {
+  background: radial-gradient(circle at 50% 30%, rgba(224, 82, 82, 0.18) 0%, transparent 62%);
+}
+body.mood-vote::before {
+  background: radial-gradient(circle at 50% 30%, rgba(229, 184, 105, 0.18) 0%, transparent 62%);
+}
+body.mood-win::before {
+  background: radial-gradient(circle at 50% 35%, rgba(73, 199, 133, 0.24) 0%, transparent 65%);
+}
+body.mood-lose::before {
+  background: radial-gradient(circle at 50% 35%, rgba(224, 82, 82, 0.24) 0%, transparent 65%);
+}
+
+/* Эффект блика на главных кнопках */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: skewX(-20deg);
+  transition: none;
+  pointer-events: none;
+}
+.btn-shimmer:not(:disabled):hover::after,
+.btn-shimmer:not(:disabled):active::after {
+  animation: shimmerSweep 0.65s ease forwards;
+}
+@keyframes shimmerSweep {
+  0% { left: -120%; }
+  100% { left: 140%; }
+}
+
+/* Кофейное пятно на крафтовом досье */
+.coffee-stain {
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 112px;
+  height: 112px;
+  opacity: 0.14;
+  pointer-events: none;
+  color: #6f4219;
+}
+
+/* Стили для печати базы слов */
+#print-area {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  body::before,
+  .app-container,
+  .modal-overlay,
+  .board-overlay,
+  .champion-overlay {
+    display: none !important;
+  }
+  #print-area {
+    display: block !important;
+    width: 100%;
+    padding: 12mm;
+    color: #1a120e;
+    font-family: "Georgia", serif;
+  }
+  .print-header {
+    border-bottom: 2px solid #5c3a1e;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .print-title {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .print-meta {
+    font-size: 12px;
+    color: #5c4938;
+  }
+  .print-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 14px;
+    font-size: 12px;
+  }
+  .print-item {
+    padding: 3px 0;
+    border-bottom: 1px dotted #cbb89d;
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "spy-coffee-bureau",
+  "version": "2.0.0",
+  "description": "Шпион в кофейне (Android / PWA)",
+  "private": true,
+  "scripts": {
+    "prepare-web": "node -e \"const fs=require('fs'),p=require('path');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www',{recursive:true});for(const item of ['index.html','manifest.json','sw.js','icons','src']){fs.cpSync(item,p.join('www',item),{recursive:true});}\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
